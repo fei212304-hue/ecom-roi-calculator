@@ -1,0 +1,26 @@
+# 拼多多 平台费率规则（可审计、带生效日期）
+# 维护方式：只改这个文件，不改代码。
+
+[meta]
+platform = "pdd"
+label = "拼多多"
+updated = "2026-12-16"
+sources = [
+  "基础技术服务费：每笔订单按（消费者实付金额 + 平台优惠券金额）× 0.6% 收取，订单退款不退还 https://m.maijia.com/article/622376",
+  "先用后付订单：按商家实收金额的 1% 收取技术服务费（商家默认开通，可在场景里用 pay_later=true 计入）",
+  "部分类目另收类目技术服务费（约 1%-5%），默认按 0 处理，请在场景里用 category_rate 覆盖为你的实际类目费率",
+]
+
+[fees]
+# 基础技术服务费（计费基数 = 消费者实付 + 平台优惠券）
+base_service_rate = 0.006
+# 拼多多基础技术服务费无封顶
+base_service_cap = 0.0
+
+# 类目技术服务费（默认 0，按需在场景文件里用 category_rate 覆盖）
+[commission.pdd]
+default = 0.0
+
+[extra]
+# 先用后付技术服务费率（订单开启 pay_later 时按商家实收计）
+pay_later_rate = 0.01

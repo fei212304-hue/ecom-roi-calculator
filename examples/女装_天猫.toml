@@ -1,0 +1,28 @@
+# 示例 1：天猫女装开衫 —— 演示「平行优惠」与凑单提示
+# 用法：python -m ecom_margin calc examples/女装_天猫.toml --md output/示例报告.md
+
+[product]
+name = "秋冬针织开衫（天猫）"
+platform = "taobao"
+shop_type = "tmall"      # tmall 天猫 / taobao 淘宝集市
+category = "女装"         # 天猫女装类目佣金 5%
+list_price = 299.0        # 原价 / 划线价
+price = 199.0             # 活动价（所有门槛按 活动价×数量 判断）
+qty = 1
+cost = 62.0               # 商品成本（采购/生产，不含包装）
+packaging = 1.2           # 包装耗材 / 单
+shipping_cost = 4.5       # 商家承担的快递费 / 单（包邮）
+buyer_shipping = 0.0      # 买家承担的运费 / 单
+shipping_insurance = 0.6  # 运费险 / 单
+return_rate = 0.18        # 退货退款率（货能回来）
+refund_only_rate = 0.02   # 仅退款率（货回不来）
+return_shipping = 4.5     # 退货时商家承担的退回运费 / 单
+return_depreciation = 0.2 # 退货商品折旧率（占成本）
+taoke_rate = 0.0          # 淘宝客/达人佣金（按货款）
+target_roi = 3.0          # 你打算投的 ROI，用来反推单均净利
+
+[promotions]
+# 门槛都按「活动价 × 数量」判断，再依次扣减（平行优惠）
+shop_coupons = ["满199减20"]      # 店铺券 / 店铺满减：商家承担
+cross_store = "每满200减30"        # 跨店满减：平台活动、商家承担；199 元差 1 元触发
+platform_coupons = ["满150减10"]   # 平台券 / 红包：平台承担，不扣商家货款

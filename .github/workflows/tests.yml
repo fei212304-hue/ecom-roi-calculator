@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python-version }}"
+      - name: Run unit tests (stdlib only, no pip install needed)
+        run: python -m unittest discover -s tests -v
+      - name: Smoke test CLI examples
+        run: |
+          python -m ecom_margin calc examples/女装_天猫.toml > /dev/null
+          python -m ecom_margin calc examples/拼多多_食品.toml > /dev/null
+          python -m ecom_margin batch examples/批量示例.csv -o /tmp/out.csv > /dev/null

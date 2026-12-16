@@ -1,0 +1,5 @@
+﻿name,platform,shop_type,category,list_price,price,qty,cost,packaging,shipping_cost,buyer_shipping,shipping_insurance,return_rate,refund_only_rate,return_shipping,return_depreciation,taoke_rate,target_roi,pay_later,shop_coupons,cross_store,platform_coupons
+女装开衫-天猫-199,taobao,tmall,女装,299,199,1,62,1.2,4.5,0,0.6,0.18,0.02,4.5,0.2,0,3.0,0,满199减20,每满200减30,满150减10
+女装开衫-天猫-凑单218,taobao,tmall,女装,299,218,1,62,1.2,4.5,0,0.6,0.18,0.02,4.5,0.2,0,3.0,0,满199减20,每满200减30,满150减10
+厨房置物架-拼多多,pdd,pdd,家居日用,39.9,29.9,1,12,0.5,3.2,0,0.3,0.08,0.03,3.2,0.15,0,2.5,1,,,无门槛3
+蓝牙耳机-淘宝集市,taobao,taobao,3C数码,129,89,1,38,1.0,4.0,0,0.5,0.10,0.01,4.0,0.2,0.05,4.0,0,满80减5,,

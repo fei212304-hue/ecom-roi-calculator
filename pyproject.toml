@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecom-margin"
+version = "0.1.0"
+description = "电商到手价 & 保本 ROI 测算器（淘宝/天猫 · 拼多多），零第三方依赖"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "ecom-margin contributors" }]
+keywords = ["ecommerce", "pricing", "roi", "taobao", "pdd"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+[project.scripts]
+ecom-margin = "ecom_margin.cli:main"
+
+[tool.setuptools]
+packages = ["ecom_margin"]

@@ -1,0 +1,25 @@
+# 示例 2：拼多多厨房置物架 —— 演示 0.6% 技术服务费（按 实付+平台券）与先用后付 1%
+# 用法：python -m ecom_margin calc examples/拼多多_食品.toml
+
+[product]
+name = "厨房调料置物架"
+platform = "pdd"
+category = "家居日用"
+list_price = 39.9
+price = 29.9
+qty = 1
+cost = 12.0
+packaging = 0.5
+shipping_cost = 3.2
+buyer_shipping = 0.0
+shipping_insurance = 0.3
+return_rate = 0.08
+refund_only_rate = 0.03
+return_shipping = 3.2
+return_depreciation = 0.15
+pay_later = true          # 先用后付订单：按商家实收 1% 另收技术服务费
+target_roi = 2.5
+
+[promotions]
+shop_coupons = []
+platform_coupons = ["无门槛3"]   # 平台券：计费基数仍含这 3 元
