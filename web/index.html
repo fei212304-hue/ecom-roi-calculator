@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>到手价 & 保本 ROI 计算器 · ecom-margin</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --panel: #ffffff;
+    --ink: #1c2430;
+    --muted: #5f6b7c;
+    --line: #dfe5ee;
+    --brand: #2f57d6;
+    --brand-soft: #eaf0ff;
+    --ok: #127a52;
+    --ok-soft: #e6f6ee;
+    --warn: #a35a00;
+    --warn-soft: #fff3df;
+    --bad: #b3261e;
+    --bad-soft: #fdeceb;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20, 30, 55, .04), 0 8px 24px rgba(20, 30, 55, .06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 26px 18px 60px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin-bottom: 18px; }
+  header h1 { font-size: 24px; margin: 0; letter-spacing: .01em; }
+  header .sub { color: var(--muted); font-size: 13.5px; }
+  .chip {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    background: var(--brand-soft); color: var(--brand); font-size: 12px; font-weight: 600;
+  }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px 18px 16px;
+  }
+  .card + .card { margin-top: 14px; }
+  .card h2 { font-size: 14px; margin: 0 0 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+
+  /* segmented control */
+  .seg { display: flex; gap: 6px; background: #eef1f6; border-radius: 10px; padding: 4px; }
+  .seg label { flex: 1; text-align: center; padding: 8px 6px; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--muted); user-select: none; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: var(--panel); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(20, 30, 55, .12); }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 460px) { .row { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field.wide { grid-column: 1 / -1; }
+  .field label { font-size: 12.5px; color: var(--muted); }
+  .field label b { color: var(--ink); font-weight: 600; }
+  .ipt {
+    display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px;
+    background: #fbfcfe; padding: 0 10px; height: 40px; transition: border-color .15s, box-shadow .15s;
+  }
+  .ipt:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(47, 87, 214, .12); background: #fff; }
+  .ipt input {
+    border: 0; outline: 0; background: transparent; width: 100%; height: 100%;
+    font: inherit; color: var(--ink); min-width: 0;
+  }
+  .ipt .unit { color: var(--muted); font-size: 13px; margin-left: 6px; flex: none; }
+  .ipt .pre { color: var(--muted); font-size: 13px; margin-right: 5px; flex: none; }
+  .hintline { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink); margin-top: 12px; }
+  .check input { width: 16px; height: 16px; accent-color: var(--brand); }
+
+  details { margin-top: 13px; border-top: 1px dashed var(--line); padding-top: 11px; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--brand); font-weight: 600; outline: none; }
+  details[open] summary { margin-bottom: 4px; }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+  .btn {
+    appearance: none; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 10px; padding: 9px 14px; font: inherit; font-size: 13.5px; cursor: pointer;
+  }
+  .btn:hover { border-color: #c6d0de; }
+  .btn.primary {
+    background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700;
+    padding: 11px 22px; font-size: 15px; flex: 1 1 auto; box-shadow: 0 4px 12px rgba(47, 87, 214, .25);
+  }
+  .btn.primary:hover { background: #2749b8; }
+  .btn.small { padding: 6px 10px; font-size: 12.5px; color: var(--muted); }
+  .err { color: var(--bad); background: var(--bad-soft); border: 1px solid #f3c5c2; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; margin-top: 10px; display: none; }
+  .err.show { display: block; }
+
+  /* result side */
+  .result { position: sticky; top: 14px; }
+  .hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 14px; }
+  .hero .label { font-size: 12.5px; color: var(--muted); }
+  .hero .price { font-size: 38px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+  .hero .price small { font-size: 18px; font-weight: 700; margin-right: 2px; color: var(--muted); }
+  .hero .zhe { font-size: 13.5px; color: var(--muted); text-align: right; }
+  .hero .zhe b { color: var(--ink); font-size: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  @media (max-width: 460px) { .stats { grid-template-columns: 1fr; } }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; background: #fbfcfe; min-width: 0; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .stat .v small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .stat .d { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .stat.accent { background: var(--brand-soft); border-color: #cfdcff; }
+  .stat.accent .v { color: var(--brand); }
+  .stat.good { background: var(--ok-soft); border-color: #bfe6d3; }
+  .stat.good .v { color: var(--ok); }
+  .stat.bad { background: var(--bad-soft); border-color: #f3c5c2; }
+  .stat.bad .v { color: var(--bad); }
+
+  .netline { margin-top: 10px; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; background: var(--warn-soft); color: #6b4200; border: 1px solid #f1d8ae; }
+  .netline.good { background: var(--ok-soft); color: #0c5f40; border-color: #bfe6d3; }
+  .netline.bad { background: var(--bad-soft); color: var(--bad); border-color: #f3c5c2; }
+  .netline b { font-weight: 800; }
+
+  .sec { margin-top: 16px; }
+  .sec h3 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 0 0 8px; }
+  .list { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+  .li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; font-size: 13.5px; border-top: 1px solid var(--line); }
+  .li:first-child { border-top: 0; }
+  .li .n { color: var(--muted); }
+  .li .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .li.minus .amt { color: var(--bad); }
+  .li.total { background: #f7f9fc; font-weight: 700; }
+  .li.total .amt { color: var(--ink); }
+  .li .tag { font-size: 11px; padding: 0 6px; border-radius: 6px; background: #eef1f6; color: var(--muted); margin-left: 6px; }
+  .li .tag.merchant { background: #fdf2e3; color: #8a5a00; }
+  .li .tag.platform { background: var(--brand-soft); color: var(--brand); }
+
+  .hint { display: flex; gap: 8px; font-size: 13px; padding: 8px 11px; border-radius: 10px; margin-top: 7px; }
+  .hint.coupon { background: var(--ok-soft); color: #0c5f40; border: 1px solid #bfe6d3; }
+  .hint.info { background: #f2f5fa; color: var(--muted); }
+  .hint.danger { background: var(--bad-soft); color: var(--bad); border: 1px solid #f3c5c2; }
+  .hint b { font-weight: 700; white-space: nowrap; }
+
+  footer { margin-top: 22px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  footer code { background: #eef1f6; padding: 1px 5px; border-radius: 5px; }
+  .print-only { display: none; }
+
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    .layout { display: block; }
+    .inputs, .actions, footer .noprint { display: none !important; }
+    .result { position: static; box-shadow: none; }
+    .card { box-shadow: none; border-color: #ccc; }
+    .print-only { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>到手价 &amp; 保本 ROI 计算器</h1>
+    <span class="sub">填几个数，马上知道：买家到手多少、你实收多少、投流 ROI 做到多少才不亏。</span>
+    <span class="chip" id="ruleChip">规则版本 2026-12-16</span>
+  </header>
+
+  <div class="layout">
+    <!-- ================= 左：输入 ================= -->
+    <div class="inputs">
+      <div class="card">
+        <h2>1 · 平台</h2>
+        <div class="seg" role="radiogroup" aria-label="平台">
+          <label><input type="radio" name="platform" value="taobao" checked> 淘宝 / 天猫</label>
+          <label><input type="radio" name="platform" value="pdd"> 拼多多</label>
+        </div>
+        <div class="row">
+          <div class="field" id="shopTypeField">
+            <label><b>店铺类型</b></label>
+            <div class="seg">
+              <label><input type="radio" name="shopType" value="tmall" checked> 天猫店</label>
+              <label><input type="radio" name="shopType" value="taobao"> 淘宝集市店</label>
+            </div>
+          </div>
+          <div class="field" id="categoryField">
+            <label for="category"><b>类目</b>（决定天猫佣金）</label>
+            <div class="ipt"><select id="category" style="border:0;outline:0;background:transparent;width:100%;height:100%;font:inherit;color:inherit"></select></div>
+          </div>
+        </div>
+        <label class="check" id="payLaterField" style="display:none">
+          <input type="checkbox" id="payLater"> 先用后付订单（拼多多多扣 1%）
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>2 · 价格与成本（每单）</h2>
+        <div class="row">
+          <div class="field">
+            <label for="price"><b>活动价</b>（满减门槛按它算）</label>
+            <div class="ipt"><span class="pre">¥</span><input id="price" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="listPrice">原价 / 划线价（选填，只算几折）</label>
+            <div class="ipt"><span class="pre">¥</span><input id="listPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="cost"><b>商品成本</b>（进货/生产，不含包装）</label>
+            <div class="ipt"><span class="pre">¥</span><input id="cost" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="shippingCost">快递费（你付给快递，包邮也填）</label>
+            <div class="ipt"><span class="pre">¥</span><input id="shippingCost" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="packaging">包装耗材</label>
+            <div class="ipt"><span class="pre">¥</span><input id="packaging" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="insurance">运费险（没开填 0）</label>
+            <div class="ipt"><span class="pre">¥</span><input id="insurance" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="returnRate"><b>退货退款率</b>（货能退回来）</label>
+            <div class="ipt"><input id="returnRate" type="number" min="0" max="99" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label for="refundOnlyRate">仅退款率（货回不来）</label>
+            <div class="ipt"><input id="refundOnlyRate" type="number" min="0" max="99" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+          </div>
+          <div class="field wide">
+            <label for="targetRoi">目标 ROI（选填：你打算投流做到多少，算每单净赚多少）</label>
+            <div class="ipt"><input id="targetRoi" type="number" min="0" step="0.1" inputmode="decimal" placeholder="例如 3"></div>
+          </div>
+        </div>
+
+        <details>
+          <summary>更多选项（一般不用改）</summary>
+          <div class="row">
+            <div class="field">
+              <label for="buyerShipping">买家承担的运费（不包邮才填）</label>
+              <div class="ipt"><span class="pre">¥</span><input id="buyerShipping" type="number" min="0" step="0.01" inputmode="decimal"></div>
+            </div>
+            <div class="field">
+              <label for="returnShipping">退货时你承担的退回运费</label>
+              <div class="ipt"><span class="pre">¥</span><input id="returnShipping" type="number" min="0" step="0.01" inputmode="decimal"></div>
+            </div>
+            <div class="field">
+              <label for="depreciation">退回商品折旧率（占成本）</label>
+              <div class="ipt"><input id="depreciation" type="number" min="0" max="100" step="1" inputmode="decimal"><span class="unit">%</span></div>
+            </div>
+            <div class="field">
+              <label for="taokeRate">淘宝客 / 达人佣金（按货款）</label>
+              <div class="ipt"><input id="taokeRate" type="number" min="0" max="50" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+            </div>
+            <div class="field">
+              <label for="qty">一次买几件</label>
+              <div class="ipt"><input id="qty" type="number" min="1" step="1" inputmode="numeric"></div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>3 · 优惠（选填，没有就留空）</h2>
+        <div class="row">
+          <div class="field wide">
+            <label for="shopCoupons">店铺券 / 店铺满减（你承担）· 多个用分号隔开</label>
+            <div class="ipt"><input id="shopCoupons" type="text" placeholder="例如：满199减20; 无门槛5"></div>
+          </div>
+          <div class="field wide">
+            <label for="crossStore">跨店满减（平台活动但你承担）</label>
+            <div class="ipt"><input id="crossStore" type="text" placeholder="例如：每满200减30"></div>
+          </div>
+          <div class="field wide">
+            <label for="platformCoupons">平台券 / 红包（平台承担，不扣你货款）</label>
+            <div class="ipt"><input id="platformCoupons" type="text" placeholder="例如：满150减10"></div>
+          </div>
+        </div>
+        <p class="hintline">写法：满199减20 ｜ 每满200减30（可循环）｜ 无门槛5 或 立减5。门槛都按「活动价 × 件数」判断。</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="calcBtn" type="button">算一算</button>
+        <button class="btn small" id="loadTmall" type="button">填入天猫示例</button>
+        <button class="btn small" id="loadPdd" type="button">填入拼多多示例</button>
+        <button class="btn small" id="resetBtn" type="button">清空</button>
+      </div>
+      <div class="err" id="errBox" role="alert"></div>
+    </div>
+
+    <!-- ================= 右：结果 ================= -->
+    <div class="result">
+      <div class="card" id="resultCard">
+        <h2 class="print-only">到手价 &amp; 保本 ROI 测算结果</h2>
+        <div class="hero">
+          <div>
+            <div class="label">买家到手价（实付）</div>
+            <div class="price" id="rBuyerPay"><small>¥</small>—</div>
+          </div>
+          <div class="zhe" id="rZhe"></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat accent" id="rRoiBox">
+            <div class="k">保本 ROI</div>
+            <div class="v" id="rRoi">—</div>
+            <div class="d">投流 ROI 低于它即亏钱</div>
+          </div>
+          <div class="stat" id="rContribBox">
+            <div class="k">单均期望贡献</div>
+            <div class="v" id="rContrib">—</div>
+            <div class="d" id="rMargin"></div>
+          </div>
+          <div class="stat" id="rSettleBox">
+            <div class="k">商家结算到账</div>
+            <div class="v" id="rSettle">—</div>
+            <div class="d" id="rFeeTotal"></div>
+          </div>
+        </div>
+
+        <div class="netline" id="rNetLine" style="display:none"></div>
+
+        <div class="sec">
+          <h3>到手价怎么来的（买家端）</h3>
+          <div class="list" id="rBuyerList"></div>
+        </div>
+
+        <div class="sec">
+          <h3>商家端：钱被扣在哪</h3>
+          <div class="list" id="rSellerList"></div>
+        </div>
+
+        <div class="sec">
+          <h3>售后影响</h3>
+          <div class="list" id="rAfterList"></div>
+        </div>
+
+        <div class="sec" id="rHintsSec" style="display:none">
+          <h3>提示</h3>
+          <div id="rHints"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="printBtn" type="button">打印 / 存为 PDF</button>
+          <button class="btn" id="copyBtn" type="button">复制文字结果</button>
+        </div>
+      </div>
+
+      <footer>
+        口径：平行优惠（店铺券、跨店满减、平台券门槛均按活动价×件数判断）；平台券由平台承担、不扣商家货款；计费基数=货款+买家运费；天猫另扣类目佣金。
+        规则与来源见仓库 <code>rules/taobao.toml</code>、<code>rules/pdd.toml</code>（更新于 2026-12-16，以商家后台为准）。
+        <span class="noprint">本页为 <b>ecom-margin</b> 网页版，离线可用；命令行版：<code>python -m ecom_margin calc 场景.toml</code>。</span>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="calc.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.EcomCalc;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var FIELDS = ["price", "listPrice", "cost", "shippingCost", "packaging", "insurance",
+    "returnRate", "refundOnlyRate", "targetRoi", "buyerShipping", "returnShipping",
+    "depreciation", "taokeRate", "qty", "shopCoupons", "crossStore", "platformCoupons"];
+
+  // 预填：天猫女装示例（和 examples/女装_天猫.toml 同一组数）
+  var TMALL_EXAMPLE = {
+    platform: "taobao", shopType: "tmall", category: "女装",
+    price: 199, listPrice: 299, cost: 62, shippingCost: 4.5, packaging: 1.2, insurance: 0.6,
+    returnRate: 18, refundOnlyRate: 2, targetRoi: 3,
+    buyerShipping: 0, returnShipping: 4.5, depreciation: 20, taokeRate: 0, qty: 1,
+    shopCoupons: "满199减20", crossStore: "每满200减30", platformCoupons: "满150减10",
+  };
+  var PDD_EXAMPLE = {
+    platform: "pdd", shopType: "pdd", category: "其他（按 5%）",
+    price: 29.9, listPrice: 39.9, cost: 12, shippingCost: 3.2, packaging: 0.5, insurance: 0.3,
+    returnRate: 8, refundOnlyRate: 3, targetRoi: 2.5,
+    buyerShipping: 0, returnShipping: 3.2, depreciation: 15, taokeRate: 0, qty: 1,
+    shopCoupons: "", crossStore: "", platformCoupons: "无门槛3",
+  };
+
+  // 初始化类目下拉
+  E.CATEGORIES.forEach(function (c) {
+    var opt = document.createElement("option");
+    opt.value = c[0];
+    opt.textContent = c[0] + (c[1] > 0 ? "（佣金 " + (c[1] * 100) + "%）" : "");
+    $("category").appendChild(opt);
+  });
+
+  function setPlatformUI() {
+    var isPdd = document.querySelector('input[name="platform"]:checked').value === "pdd";
+    $("shopTypeField").style.display = isPdd ? "none" : "";
+    $("categoryField").style.display = isPdd ? "none" : "";
+    $("payLaterField").style.display = isPdd ? "" : "none";
+  }
+
+  function applyExample(ex) {
+    document.querySelectorAll('input[name="platform"]').forEach(function (r) { r.checked = (r.value === ex.platform); });
+    document.querySelectorAll('input[name="shopType"]').forEach(function (r) { r.checked = (r.value === (ex.shopType === "taobao" ? "taobao" : "tmall")); });
+    $("category").value = ex.category;
+    FIELDS.forEach(function (id) { if (ex[id] !== undefined && $(id)) $(id).value = ex[id]; });
+    $("payLater").checked = false;
+    setPlatformUI();
+    run();
+  }
+
+  function clearAll() {
+    FIELDS.forEach(function (id) { if ($(id)) $(id).value = ""; });
+    $("payLater").checked = false;
+    run();
+  }
+
+  function readInput() {
+    return {
+      platform: document.querySelector('input[name="platform"]:checked').value,
+      shopType: document.querySelector('input[name="shopType"]:checked').value,
+      category: $("category").value,
+      price: $("price").value, listPrice: $("listPrice").value, cost: $("cost").value,
+      shippingCost: $("shippingCost").value, packaging: $("packaging").value,
+      insurance: $("insurance").value,
+      returnRate: $("returnRate").value === "" ? 0 : Number($("returnRate").value) / 100,
+      refundOnlyRate: $("refundOnlyRate").value === "" ? 0 : Number($("refundOnlyRate").value) / 100,
+      targetRoi: $("targetRoi").value,
+      buyerShipping: $("buyerShipping").value, returnShipping: $("returnShipping").value,
+      depreciation: $("depreciation").value === "" ? 0.2 : Number($("depreciation").value) / 100,
+      taokeRate: $("taokeRate").value === "" ? 0 : Number($("taokeRate").value) / 100,
+      qty: $("qty").value === "" ? 1 : $("qty").value,
+      shopCoupons: $("shopCoupons").value, crossStore: $("crossStore").value,
+      platformCoupons: $("platformCoupons").value, payLater: $("payLater").checked,
+    };
+  }
+
+  function money(x) {
+    return "¥" + Number(x).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function num2(x) { return Number(x).toFixed(2); }
+
+  function li(name, amt, cls, tags) {
+    var row = document.createElement("div");
+    row.className = "li" + (cls ? " " + cls : "");
+    var n = document.createElement("span");
+    n.className = "n"; n.textContent = name;
+    (tags || []).forEach(function (t) {
+      var s = document.createElement("span"); s.className = "tag " + t[0]; s.textContent = t[1]; n.appendChild(s);
+    });
+    var a = document.createElement("span");
+    a.className = "amt"; a.textContent = amt;
+    row.appendChild(n); row.appendChild(a);
+    return row;
+  }
+
+  function render(r, inp) {
+    // hero
+    $("rBuyerPay").innerHTML = "";
+    $("rBuyerPay").appendChild(document.createTextNode("¥"));
+    var big = document.createElement("span"); big.textContent = Number(r.buyerPay).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    $("rBuyerPay").appendChild(big);
+
+    if (r.listTotal > r.buyerPay && r.buyerPay >= 0) {
+      $("rZhe").innerHTML = "";
+      $("rZhe").appendChild(document.createTextNode("原价 " + money(r.listTotal) + " → 约 "));
+      var zb = document.createElement("b"); zb.textContent = (r.discountRatio * 10).toFixed(2); $("rZhe").appendChild(zb);
+      $("rZhe").appendChild(document.createTextNode(" 折"));
+    } else { $("rZhe").textContent = ""; }
+
+    // stats
+    if (r.breakevenRoi !== null) {
+      $("rRoi").textContent = r.breakevenRoi.toFixed(2);
+      $("rRoiBox").className = "stat accent";
+    } else {
+      $("rRoi").textContent = "不存在";
+      $("rRoiBox").className = "stat bad";
+    }
+    $("rContrib").textContent = money(r.expectedContribution);
+    $("rMargin").textContent = "单均贡献率 " + (r.expectedMargin * 100).toFixed(1) + "%";
+    $("rContribBox").className = "stat" + (r.expectedContribution <= 0 ? " bad" : "");
+    $("rSettle").textContent = money(r.settlement);
+    $("rFeeTotal").textContent = "平台共扣 " + money(r.feeTotal);
+
+    // net line
+    var nl = $("rNetLine");
+    if (r.netAtTarget !== null) {
+      nl.style.display = "";
+      nl.className = "netline " + (r.netAtTarget > 0 ? "good" : "bad");
+      nl.textContent = "";
+      nl.appendChild(document.createTextNode("按目标 ROI " + r.targetRoi + " 投流：单均净利 "));
+      var b = document.createElement("b"); b.textContent = money(r.netAtTarget);
+      nl.appendChild(b);
+      nl.appendChild(document.createTextNode(r.netAtTarget > 0 ? "（每单还能赚）" : "（每单在亏，要提价、降本或降退货率）"));
+    } else {
+      nl.style.display = "none";
+    }
+
+    // 买家端
+    var bl = $("rBuyerList"); bl.innerHTML = "";
+    bl.appendChild(li("活动价小计（" + inp.price + " × " + r.qty + "）", money(r.base), ""));
+    r.merchantItems.forEach(function (it) { bl.appendChild(li(it.label, "-" + money(it.amount), "minus", [["merchant", "商家承担"]])); });
+    r.platformItems.forEach(function (it) { bl.appendChild(li(it.label, "-" + money(it.amount), "minus", [["platform", "平台承担"]])); });
+    if (r.buyerShipping > 0) bl.appendChild(li("+ 买家承担运费", "+" + money(r.buyerShipping), ""));
+    bl.appendChild(li("= 到手价（实付）", money(r.buyerPay), "total"));
+
+    // 商家端
+    var sl = $("rSellerList"); sl.innerHTML = "";
+    sl.appendChild(li("货款（扣商家承担优惠后）", money(r.merchantRevenue), ""));
+    sl.appendChild(li("计费基数（确收成交金额）", money(r.feeBase), ""));
+    sl.appendChild(li("基础软件服务费 " + (r.baseServiceRate * 100).toFixed(2) + "%", "-" + money(r.baseServiceFee), "minus"));
+    if (r.commission > 0 || r.commissionRate > 0) {
+      sl.appendChild(li((r.platform === "taobao" ? "天猫类目佣金 " : "类目技术服务费 ") + (r.commissionRate * 100).toFixed(2) + "%", "-" + money(r.commission), "minus"));
+    }
+    if (r.payLaterFee > 0) sl.appendChild(li("先用后付 " + (r.payLaterRate * 100).toFixed(2) + "%", "-" + money(r.payLaterFee), "minus"));
+    if (r.taokeFee > 0) sl.appendChild(li("淘宝客 / 达人佣金", "-" + money(r.taokeFee), "minus"));
+    sl.appendChild(li("= 结算到账", money(r.settlement), "total"));
+
+    // 售后
+    var al = $("rAfterList"); al.innerHTML = "";
+    al.appendChild(li("成交单贡献（结算到账 − 商品成本 " + money(r.goodsCost) + " − 履约 " + money(r.fulfillment) + "）", money(r.successContribution), ""));
+    al.appendChild(li("一单退货退款损失（含退货运费、折旧、不退的基础服务费）", money(r.lossReturn), "minus"));
+    al.appendChild(li("一单仅退款损失（货钱两空）", money(r.lossRefundOnly), "minus"));
+    al.appendChild(li("计入售后后的单均期望贡献（退货率 " + (r.returnRate * 100).toFixed(1) + "% / 仅退款率 " + (r.refundOnlyRate * 100).toFixed(1) + "%）", money(r.expectedContribution), "total"));
+
+    // 提示
+    var hs = $("rHintsSec"), hb = $("rHints"); hb.innerHTML = "";
+    if (r.hints.length) {
+      hs.style.display = "";
+      r.hints.forEach(function (h) {
+        var d = document.createElement("div");
+        d.className = "hint " + h.type;
+        if (h.type === "coupon") {
+          var i = h.text.indexOf("：");
+          var bb = document.createElement("b"); bb.textContent = "凑单机会 " + h.text.slice(0, i);
+          d.appendChild(bb);
+          d.appendChild(document.createTextNode(h.text.slice(i)));
+        } else { d.textContent = h.text; }
+        hb.appendChild(d);
+      });
+    } else { hs.style.display = "none"; }
+
+    $("ruleChip").textContent = "规则版本 " + r.rules.updated;
+  }
+
+  var lastResultText = "";
+  function run() {
+    var inp, r;
+    try {
+      inp = readInput();
+      if (inp.price === "") throw new Error("请先填「活动价」");
+      r = E.calc(inp);
+    } catch (e) {
+      $("errBox").textContent = e.message || String(e);
+      $("errBox").className = "err show";
+      $("resultCard").style.opacity = "0.35";
+      lastResultText = "";
+      return false;
+    }
+    $("errBox").className = "err";
+    $("resultCard").style.opacity = "1";
+    render(r, inp);
+    lastResultText = buildTextResult(r);
+    return true;
+  }
+
+  function buildTextResult(r) {
+    var L = [];
+    L.push("【到手价与保本 ROI】" + (r.category ? "  类目：" + r.category : ""));
+    L.push("买家到手价（实付）：" + money(r.buyerPay) + (r.listTotal > 0 ? "（原价 " + money(r.listTotal) + "，约 " + (r.discountRatio * 10).toFixed(2) + " 折）" : ""));
+    r.merchantItems.concat(r.platformItems).forEach(function (it) { L.push("  − " + it.label + " " + money(it.amount)); });
+    L.push("商家结算到账：" + money(r.settlement));
+    L.push("单均期望贡献：" + money(r.expectedContribution) + "（单均贡献率 " + (r.expectedMargin * 100).toFixed(1) + "%）");
+    L.push("保本 ROI：" + (r.breakevenRoi !== null ? r.breakevenRoi.toFixed(2) : "不存在（卖一单亏一单）"));
+    if (r.netAtTarget !== null) L.push("目标 ROI " + r.targetRoi + " 时单均净利：" + money(r.netAtTarget));
+    r.hints.forEach(function (h) { L.push("· " + h.text); });
+    return L.join("\n");
+  }
+
+  // 事件：改任何输入都自动重算；按钮也绑了
+  document.addEventListener("input", function (e) {
+    if (e.target && (e.target.id === "deal" || e.target.closest(".inputs"))) {
+      if (e.target.name === "platform" || e.target.name === "shopType") setPlatformUI();
+      run();
+    }
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target && (e.target.name === "platform" || e.target.name === "shopType")) setPlatformUI();
+    if (e.target && e.target.closest && e.target.closest(".inputs")) run();
+  });
+  $("calcBtn").addEventListener("click", function () { if (run()) $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("loadTmall").addEventListener("click", function () { applyExample(TMALL_EXAMPLE); });
+  $("loadPdd").addEventListener("click", function () { applyExample(PDD_EXAMPLE); });
+  $("resetBtn").addEventListener("click", function () { clearAll(); });
+  $("printBtn").addEventListener("click", function () { window.print(); });
+  $("copyBtn").addEventListener("click", function () {
+    if (!lastResultText) return;
+    var btn = $("copyBtn");
+    function done(ok) { btn.textContent = ok ? "已复制" : "复制失败，请手动选择"; setTimeout(function () { btn.textContent = "复制文字结果"; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastResultText).then(function () { done(true); }, function () { done(false); });
+    } else { done(false); }
+  });
+
+  // 初始：载入天猫示例，打开就能看到结果
+  applyExample(TMALL_EXAMPLE);
+})();
+</script>
+</body>
+</html>
