@@ -79,7 +79,7 @@ python -m ecom_margin rules
 
 ## 场景怎么写
 
-复制 `examples/女装_天猫.toml` 改数字即可；CSV 批量时列名相同（优惠项用 `;` 分隔）。
+复制 `examples/女装_天猫.toml` 改数字即可（**新手推荐复制 `examples/我的商品_模板.toml`**，每一行都有中文注释）；CSV 批量时列名相同（优惠项用 `;` 分隔）。
 
 `[product]` 必填只有 `platform`、`price`、`cost`，其余都有默认值：
 
