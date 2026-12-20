@@ -1,9 +1,9 @@
-# ecom-margin · 电商到手价 & 保本 ROI 测算器
+# ecom-roi-calculator · 电商到手价 & 保本 ROI 测算器
 
 给淘宝/天猫、拼多多中小卖家（以及电商专业学生）用的一个**小而真**的测算工具（网页版 + 命令行）：
 输入一个商品的价格、成本、优惠和退货率，输出三件事——**买家到手价怎么来的、商家实收多少、投流保本 ROI 是多少**。
 
-> 🔗 **在线直接用（不用装任何东西）**：<https://fei212304-hue.github.io/ecom-margin/>
+> 🔗 **在线直接用（不用装任何东西）**：<https://fei212304-hue.github.io/ecom-roi-calculator/>
 > 离线用：下载仓库后双击 `web/index.html`。
 
 零第三方依赖（只用 Python 标准库，Python ≥ 3.11 直接跑），费率规则写在可审计的 `rules/*.toml` 里，带生效日期和官方来源。
@@ -54,7 +54,7 @@ python -m ecom_margin batch examples/批量示例.csv -o output/批量测算结�
 python -m ecom_margin rules
 ```
 
-也可以 `pip install -e .` 之后直接用 `ecom-margin calc ...`。
+也可以 `pip install -e .` 之后直接用 `ecom-roi-calculator calc ...`。
 
 ### 终端输出示例
 
@@ -167,7 +167,7 @@ python -m ecom_margin rules
 ## 目录结构
 
 ```
-ecom-margin/
+ecom-roi-calculator/
 ├── ecom_margin/
 │   ├── rules.py      # 读 rules/*.toml
 │   ├── pricing.py    # 平行优惠 / 商家结算 / 期望贡献 / 保本 ROI

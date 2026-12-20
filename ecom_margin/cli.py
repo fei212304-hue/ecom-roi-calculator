@@ -114,7 +114,7 @@ def cmd_rules(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="ecom-margin", description="电商到手价 & 保本 ROI 测算器（淘宝/天猫 · 拼多多）")
+    p = argparse.ArgumentParser(prog="ecom-roi-calculator", description="电商到手价 & 保本 ROI 测算器（淘宝/天猫 · 拼多多）")
     p.add_argument("--rules-dir", default=None, help="规则目录（默认用仓库内 rules/）")
     sub = p.add_subparsers(dest="command", required=True)
 

@@ -1,4 +1,4 @@
-/* ecom-margin 核心测算（浏览器 / Node 通用，零依赖）
+/* ecom-roi-calculator 核心测算（浏览器 / Node 通用，零依赖）
  * 口径与 Python 版 ecom_margin/pricing.py 一致：
  *   平行优惠、商家券扣商家/平台券不扣、计费基数=货款+买家运费、期望贡献、保本 ROI。
  */
